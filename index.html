@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>for you, always 💗</title>
+    <!-- Romantic fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #ffb6c1 0%, #ffd9b0 100%);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 16px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* floating hearts (soft) */
+        .floating-heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 22px;
+            user-select: none;
+            pointer-events: none;
+            animation: floatUp 8s linear infinite;
+            z-index: 2;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.8); opacity: 0.9; }
+            100% { transform: translateY(-10vh) scale(1.3); opacity: 0; }
+        }
+
+        /* MAIN CARD */
+        .envelope-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 42px;
+            box-shadow: 0 30px 50px rgba(255, 80, 120, 0.25), 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 460px;
+            width: 100%;
+            padding: 32px 24px;
+            text-align: center;
+            border: 2px solid rgba(255,255,240,0.7);
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            position: relative;
+            z-index: 20;
+        }
+
+        /* hidden until click */
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: softAppear 0.8s ease forwards;
+        }
+
+        @keyframes softAppear {
+            0% { opacity: 0; transform: scale(0.96) translateY(12px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* --- STEP 1 : the sealed letter --- */
+        .sealed-letter {
+            cursor: pointer;
+            padding: 12px 8px 30px 8px;
+            border-radius: 40px;
+            transition: transform 0.2s;
+        }
+
+        .sealed-letter:active {
+            transform: scale(0.98);
+        }
+
+        .envelope-icon {
+            font-size: 120px;
+            line-height: 1.2;
+            filter: drop-shadow(0 15px 15px #ff9eb5);
+            transition: transform 0.3s;
+            margin: 10px 0 5px;
+        }
+
+        .tap-hint {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 14px 24px;
+            border-radius: 60px;
+            display: inline-block;
+            font-weight: 500;
+            color: #b13e5c;
+            letter-spacing: 0.5px;
+            font-size: 1.3rem;
+            backdrop-filter: blur(4px);
+            border: 1px solid white;
+            box-shadow: 0 4px 12px rgba(255, 170, 200, 0.5);
+            margin: 15px 0 5px;
+        }
+
+        .small-note {
+            color: #a0455c;
+            font-size: 0.9rem;
+            margin-top: 18px;
+            opacity: 0.8;
+        }
+
+        /* --- STEP 2 : message revealed --- */
+        .birthday-message h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.2rem;
+            color: #d43f63;
+            margin: 0 0 8px;
+            line-height: 1.2;
+        }
+
+        .cake-burst {
+            font-size: 60px;
+            margin: 15px 0 10px;
+            filter: drop-shadow(0 6px 6px #ffb0c3);
+        }
+
+        .long-message {
+            max-height: 380px;
+            overflow-y: auto;
+            padding: 16px 20px;
+            margin: 15px 0 10px;
+            background: rgba(255, 240, 245, 0.7);
+            border-radius: 30px;
+            font-family: 'Quicksand', sans-serif;
+            text-align: left;
+            line-height: 1.7;
+            color: #4a2e35;
+            scrollbar-width: thin;
+            scrollbar-color: #ff99aa #ffe6eb;
+            box-shadow: inset 0 0 15px #ffd9e2;
+        }
+
+        .long-message::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .long-message::-webkit-scrollbar-track {
+            background: #ffe6eb;
+            border-radius: 10px;
+        }
+
+        .long-message::-webkit-scrollbar-thumb {
+            background: #ff99aa;
+            border-radius: 10px;
+        }
+
+        .message-paragraph {
+            margin-bottom: 18px;
+            font-size: 0.98rem;
+        }
+
+        .message-paragraph:last-child {
+            margin-bottom: 5px;
+        }
+
+        .signature {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.9rem;
+            color: #c14464;
+            text-align: right;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            border-top: 1px dashed #ffb0c0;
+            padding-top: 15px;
+        }
+
+        .personal-quote {
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 40px;
+            padding: 18px 20px;
+            margin: 12px 0 8px;
+            font-size: 1.1rem;
+            border-left: 6px solid #ff4d6d;
+            text-align: left;
+            font-style: italic;
+            box-shadow: inset 0 2px 10px #ffeef2;
+        }
+
+        .personal-quote strong {
+            font-style: normal;
+            font-weight: 600;
+            color: #b33b55;
+            display: block;
+            margin-top: 10px;
+            text-align: right;
+            font-size: 1.1rem;
+        }
+
+        .forever {
+            color: #a14e62;
+            font-size: 1.2rem;
+            margin: 20px 0 0;
+            letter-spacing: 1px;
+        }
+
+        /* reset button (tiny, to re-experience) */
+        .again-btn {
+            background: transparent;
+            border: 1px solid #ff99aa;
+            color: #b34662;
+            padding: 8px 18px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            margin-top: 30px;
+            cursor: pointer;
+            transition: 0.2s;
+            backdrop-filter: blur(4px);
+            background: rgba(255,255,240,0.5);
+        }
+
+        .again-btn:hover {
+            background: #ffdae1;
+            border-color: #ff4d6d;
+        }
+
+        /* for very small screens */
+        @media (max-width: 380px) {
+            .envelope-icon { font-size: 90px; }
+            .tap-hint { font-size: 1.1rem; padding: 10px 16px; }
+            .birthday-message h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- background floating hearts (extra cute) -->
+    <script>
+        // create floating hearts softly
+        (function initFloatingHearts() {
+            const total = 18;
+            for (let i = 0; i < total; i++) {
+                let heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.innerHTML = ['❤️','🧡','💛','💖','💗','💘','💝'][Math.floor(Math.random() * 6)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (Math.random() * 5 + 6) + 's';
+                heart.style.animationDelay = Math.random() * -10 + 's';
+                heart.style.fontSize = (Math.random() * 25 + 18) + 'px';
+                heart.style.opacity = 0.4 + Math.random() * 0.3;
+                document.body.appendChild(heart);
+            }
+        })();
+    </script>
+
+    <!-- main interactive card -->
+    <div class="envelope-card" id="envelopeCard">
+        <!-- STEP 1 - sealed envelope (initial) -->
+        <div id="step1" class="step active sealed-letter" onclick="goToStep2()">
+            <div class="envelope-icon">💌</div>
+            <div class="tap-hint">tap to open ✨</div>
+            <div class="small-note">(something from my heart to yours)</div>
+        </div>
+
+        <!-- STEP 2 - surprise message with long text -->
+        <div id="step2" class="step birthday-message">
+            <h1>Happy Birthday, my love</h1>
+            <div class="cake-burst">🎂🎈✨🍰</div>
+            <p style="font-size:1.1rem; margin:5px 0 10px;">for the one who holds my heart</p>
+
+            <!-- LONG MESSAGE SECTION (scrollable) -->
+            <div class="long-message">
+                <div class="message-paragraph">
+                    My dearest KOJO,
+                </div>
+                <div class="message-paragraph">
+                    Today, the world celebrates another year of you, and I feel like the luckiest person in it, because I get to celebrate you not just today, but every single day. There aren't enough words to capture what you mean to me, but I'll try my best to put some of it here.
+                </div>
+                <div class="message-paragraph">
+                    You came into my life and quietly became its most beautiful part. It's in the way you laugh, the way your eyes light up when you talk about something you love, the way you listen when I speak. You have this gentle strength that makes me feel safe, and a kindness that makes me believe in the best of people.
+                </div>
+                <div class="message-paragraph">
+                    With you, ordinary moments turn into memories I'll treasure forever. A quiet evening feels like an adventure. A shared smile across the room feels like our own secret language. You've shown me what it means to be truly seen and loved, not despite my flaws, but including every single one of them.
+                </div>
+                <div class="message-paragraph">
+                    I love the little things about you, the way you hum when you're focused, the silly faces you make to cheer me up, the warmth of your hand when it finds mine. I love the big things too, your dreams, your passion, your heart that cares so deeply. Every layer of you is something I want to know, to cherish, to love for as long as you'll let me.
+                </div>
+                <div class="message-paragraph">
+                    On your birthday, I wish I could wrap up the moon and the stars and give them to you. But since I can't, I'll give you the only thing I have that's big enough for my heart, completely and always yours. I hope this year brings you everything you've been wishing for, and more surprises, more laughter, more beautiful chaos.
+                </div>
+                <div class="message-paragraph">
+                    Thank you for being you. Thank you for choosing me. Thank you for every moment, every word, every glance. You are my favorite thought, my happiest place, my home.
+                </div>
+                <div class="message-paragraph">
+                    Happy birthday, my love. Here's to many more candles, many more wishes, and many more years of us.
+                </div>
+                <div class="signature">
+                    forever yours,
+                </div>
+            </div>
+
+            <!-- short romantic quote below -->
+            <div class="personal-quote">
+                “Whatever our souls are made of, yours and mine are the same.” 
+                <strong>— your girlfriend</strong>
+            </div>
+
+            <p class="forever">❤️ endlessly, completely yours ❤️</p>
+
+            <!-- small reset button, in case he wants to relive the tap -->
+        </div>
+    </div>
+
+    <script>
+        // --- step control ---
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+
+        // this function moves to surprise & triggers confetti extravaganza
+        function goToStep2() {
+            // switch active classes
+            step1.classList.remove('active');
+            step2.classList.add('active');
+
+            // --- extra special confetti burst (different locations, extra festive) ---
+            const duration = 6 * 1000;  // 6 seconds of fun
+            const end = Date.now() + duration;
+
+            // more dynamic confetti with many origins
+            (function frame() {
+                // launch confetti from both sides + middle + random positions
+                const timeLeft = end - Date.now();
+
+                // classic side bursts
+                confetti({
+                    particleCount: 4,
+                    angle: 60,
+                    spread: 75,
+                    origin: { x: 0, y: 0.6 },
+                    colors: ['#ff8ba7', '#ffb3c6', '#ffe5ec', '#fb6f92']
+                });
+                confetti({
+                    particleCount: 4,
+                    angle: 120,
+                    spread: 75,
+                    origin: { x: 1, y: 0.6 },
+                    colors: ['#ff8ba7', '#ffb3c6', '#ffe5ec', '#fb6f92']
+                });
+
+                // random bursts all over the screen
+                confetti({
+                    particleCount: 2,
+                    spread: 120,
+                    origin: { x: Math.random(), y: Math.random() * 0.4 },
+                    colors: ['#ff4d6d', '#ffb3c6', '#c9184a', '#ffccd5']
+                });
+
+                // also bigger confetti from center
+                confetti({
+                    particleCount: 6,
+                    spread: 100,
+                    origin: { x: 0.5, y: 0.5 },
+                    colors: ['#ffb703', '#ff4d6d', '#ff85a1', '#ffc3a0']
+                });
+
+                if (timeLeft > 0) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+
+            // also a massive initial blast (extra)
+            setTimeout(() => {
+                confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 } });
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.5, x: 0.2 }, colors: ['#fbb1c2', '#fff0f3'] });
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.5, x: 0.8 }, colors: ['#ffb2a5', '#ffe6b0'] });
+            }, 120);
+        }
+
+        // reset to envelope (in case he clicks "again" inside the message)
+        function resetToEnvelope(event) {
+            // prevent the click from bubbling to the outer card (just in case)
+            if (event) event.stopPropagation();
+
+            step2.classList.remove('active');
+            step1.classList.add('active');
+
+            // add a little heart shimmer when resetting (optional)
+            confetti({
+                particleCount: 25,
+                spread: 40,
+                origin: { y: 0.7 },
+                colors: ['#ffd1dc', '#ffe4e1']
+            });
+        }
+
+        // bonus: if user accidentally double taps outside, no weirdness
+        document.getElementById('envelopeCard').addEventListener('click', (e) => {
+            // if the click is exactly on the card background but we are in step2, do nothing
+        });
+    </script>
+
+    <!-- ensure that the envelope can be reopened after reset -->
+    <!-- also treat step1 click, already uses onclick="goToStep2()" but we keep it safe -->
+    <script>
+        // just to avoid double firing from children inside step1
+        document.querySelector('#step1').addEventListener('click', (e) => {
+            // if the target is the step1 itself or the envelope-icon / tap-hint — all good
+            // but if someone clicks "small-note" it also triggers. that's fine.
+            goToStep2();
+        });
+    </script>
+
+    <!-- extra: hide any address bar nuisance on mobile, just for clean look -->
+    <style>
+        /* avoid pull-to-refresh or overflow nonsense */
+        body { overscroll-behavior: none; }
+    </style>
+
+    <!-- also include a tiny poem that appears after reveal? already done -->
+    <!-- make the "reset" button fully functional with event propagation stopped -->
+    <script>
+        // ensure the "again" button does not also trigger the envelope click
+        const againBtn = document.querySelector('.again-btn');
+        if (againBtn) {
+            againBtn.addEventListener('click', (e) => {
+                e.stopPropagation();  // prevent any parent envelope click
+                resetToEnvelope(e);
+            });
+        }
+
+        // one more extra: start with a few subtle confetti just for fun when page loads? maybe too much.
+        // but to make it "extra" but not annoying, i'll add a tiny pop on load
+        window.addEventListener('load', () => {
+            // just a few hearts to welcome
+            confetti({ particleCount: 25, spread: 50, origin: { y: 0.7 }, colors: ['#ffccd5', '#ffe6f0'] });
+        });
+    </script>
+</body>
+</html>
